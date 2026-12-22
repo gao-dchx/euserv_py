@@ -43,10 +43,10 @@ jobs:
           EMAIL_PASS2: ${{ secrets.EMAIL_PASS2 }}
           EUSERV_EMAIL3: ${{ secrets.EUSERV_EMAIL3 }}
           EUSERV_PASSWORD3: ${{ secrets.EUSERV_PASSWORD3 }}
-          EMAIL_PASS3: ${{ secrets.EUSERV_PASSWORD3 }}
+          EMAIL_PASS3: ${{ secrets.EMAIL_PASS3 }}
           EUSERV_EMAIL4: ${{ secrets.EUSERV_EMAIL4 }}
           EUSERV_PASSWORD4: ${{ secrets.EUSERV_PASSWORD4 }}
-          EMAIL_PASS4: ${{ secrets.EEMAIL_PASS4 }}
+          EMAIL_PASS4: ${{ secrets.EMAIL_PASS4 }}
           EUSERV_EMAIL5: ${{ secrets.EUSERV_EMAIL5 }}
           EUSERV_PASSWORD5: ${{ secrets.EUSERV_PASSWORD5 }}
           EMAIL_PASS5: ${{ secrets.EMAIL_PASS5 }}
