@@ -23,6 +23,9 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from PIL import Image
 import ddddocr
 import requests
+import urllib3
+# EUserv 证书链不完整（缺中间证书），见下方 session.verify 说明；先关掉不安全请求警告刷屏
+urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 from bs4 import BeautifulSoup
 from imap_tools import MailBox, AND
 
@@ -551,6 +554,13 @@ class EUserv:
         self.config = config
         # 带默认超时的 Session：网络抖动/被黑洞时不再无限挂起
         self.session = _TimeoutSession()
+        # ★ 2026-12-22 修复：support.euserv.com 证书链不完整（服务器未发送中间证书），
+        #   浏览器能自动补齐所以官网看起来正常，但 Python/requests 验证失败：
+        #   CERTIFICATE_VERIFY_FAILED: unable to get local issuer certificate，
+        #   登录第一步 GET 就抛 SSLError，5 次重试全部立刻失败。
+        #   只对这个 EUserv 专用 session 关闭证书验证（Telegram/Bark 仍走默认验证）。
+        #   等 EUserv 补齐证书链后，删掉这一行即可恢复严格验证。
+        self.session.verify = False
         self.sess_id = None
         self.c_id = None
         # 每个账号对应一个独立的 cookie 文件
@@ -714,7 +724,9 @@ class EUserv:
                     self.config.email_pin,
                     self.config.email_password,
                     self.config.imap_server,
-                    max_age_seconds=60  # ★ 只接受最近 60 秒内的 PIN
+                    max_retries=15,       # ★ 与续期 PIN 对齐：15 次 × 10 秒 ≈ 150 秒，覆盖邮件延迟
+                    retry_interval=10,
+                    max_age_seconds=180   # ★ 放宽到 180 秒（原来 60 秒且只轮询约 30 秒，邮件稍晚到就错过）
                 )
 
                 if not pin:
@@ -746,6 +758,7 @@ class EUserv:
             if any(success_checks):
                 logger.info(f"✅ 账号 {self.config.email} 登录成功")
                 self.sess_id = sess_id
+                self._save_cookies()  # ★ 登录成功即持久化，供下次运行复用信任设备 Cookie
                 return True
             else:
                 logger.error(f"❌ 账号 {self.config.email} 登录失败")
