@@ -12,6 +12,15 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      # ★ 信任设备 Cookie 跨运行持久化（千万不要把 cookies/ 提交进 git，那等同于泄露登录凭证）
+      - name: Restore trusted-device cookies
+        uses: actions/cache@v4
+        with:
+          path: cookies
+          key: euserv-cookies-${{ github.run_id }}
+          restore-keys: |
+            euserv-cookies-
+
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
@@ -34,10 +43,10 @@ jobs:
           EMAIL_PASS2: ${{ secrets.EMAIL_PASS2 }}
           EUSERV_EMAIL3: ${{ secrets.EUSERV_EMAIL3 }}
           EUSERV_PASSWORD3: ${{ secrets.EUSERV_PASSWORD3 }}
-          EMAIL_PASS3: ${{ secrets.EMAIL_PASS3 }}
+          EMAIL_PASS3: ${{ secrets.EUSERV_PASSWORD3 }}
           EUSERV_EMAIL4: ${{ secrets.EUSERV_EMAIL4 }}
           EUSERV_PASSWORD4: ${{ secrets.EUSERV_PASSWORD4 }}
-          EMAIL_PASS4: ${{ secrets.EMAIL_PASS4 }}
+          EMAIL_PASS4: ${{ secrets.EEMAIL_PASS4 }}
           EUSERV_EMAIL5: ${{ secrets.EUSERV_EMAIL5 }}
           EUSERV_PASSWORD5: ${{ secrets.EUSERV_PASSWORD5 }}
           EMAIL_PASS5: ${{ secrets.EMAIL_PASS5 }}
